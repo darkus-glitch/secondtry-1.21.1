@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "secondtry:block/magic_map_table_down",
+    "east": "secondtry:block/magic_map_table_sides",
+    "north": "secondtry:block/magic_map_table_sides",
+    "particle": "secondtry:block/magic_map_table",
+    "south": "secondtry:block/magic_map_table_sides",
+    "up": "secondtry:block/magic_map_table_top",
+    "west": "secondtry:block/magic_map_table_sides"
+  }
+}

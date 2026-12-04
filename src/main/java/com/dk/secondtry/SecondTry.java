@@ -70,7 +70,7 @@ public class SecondTry {
     // Add the example block item to the building blocks tab
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(ModItems.BIG_SQUARE);
+            event.accept(ModBlocks.MAP_SUMMONING_TABLE);
         }
     }
 
