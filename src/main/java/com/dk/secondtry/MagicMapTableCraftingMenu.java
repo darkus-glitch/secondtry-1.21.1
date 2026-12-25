@@ -13,12 +13,12 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-public class MapTableCraftingMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+
+public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     public static final int RESULT_SLOT = 0;
     private static final int CRAFT_SLOT_START = 1;
     private static final int CRAFT_SLOT_END = 4;
@@ -32,12 +32,12 @@ public class MapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Crafting
     private final Player player;
     private boolean placingRecipe;
 
-    public MapTableCraftingMenu(int containerId, Inventory playerInventory) {
+    public MagicMapTableCraftingMenu(int containerId, Inventory playerInventory) {
         this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public MapTableCraftingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
-        super(MenuType.CRAFTING, containerId);
+    public MagicMapTableCraftingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        super(ModMenuTypes.MAP_TABLE_MENU.get(), containerId);
         this.craftSlots = new TransientCraftingContainer(this, 3, 1);
         this.resultSlots = new ResultContainer();
         this.access = access;
@@ -164,5 +164,32 @@ public class MapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Crafting
 
         return itemstack;
     }
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != this.resultSlots && super.canTakeItemForPickAll(stack, slot);
     }
+
+    public int getResultSlotIndex() {
+        return 0;
+    }
+
+    public int getGridWidth() {
+        return this.craftSlots.getWidth();
+    }
+
+    public int getGridHeight() {
+        return this.craftSlots.getHeight();
+    }
+
+    public int getSize() {
+        return 10;
+    }
+
+    public RecipeBookType getRecipeBookType() {
+        return RecipeBookType.CRAFTING;
+    }
+
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != this.getResultSlotIndex();
+    }
+
 }
