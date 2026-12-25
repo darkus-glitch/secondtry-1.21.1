@@ -1,5 +1,6 @@
 package com.dk.secondtry;
 
+import com.dk.secondtry.magicMapTable.MagicMapTableScreentype;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

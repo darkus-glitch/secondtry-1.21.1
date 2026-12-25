@@ -1,7 +1,7 @@
-package com.dk.secondtry;
+package com.dk.secondtry.magicMapTable;
 
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.server.level.ServerPlayer;
+import com.dk.secondtry.ModBlocks;
+import com.dk.secondtry.ModMenuTypes;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -11,11 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
 
 
 public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
@@ -42,11 +40,11 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         this.resultSlots = new ResultContainer();
         this.access = access;
         this.player = playerInventory.player;
-        this.addSlot(new ResultSlot(playerInventory.player, this.craftSlots, this.resultSlots, 0, 124, 35));
+        this.addSlot(new ResultSlot(playerInventory.player, this.craftSlots, this.resultSlots, 0, 145, 39));
 
-        this.addSlot(new Slot(this.craftSlots, 0, 30, 20));
-        this.addSlot(new Slot(this.craftSlots, 1, 60, 50));
-        this.addSlot(new Slot(this.craftSlots, 2, 90, 15));
+        this.addSlot(new Slot(this.craftSlots, 0, 44, 27));
+        this.addSlot(new Slot(this.craftSlots, 1, 80, 61));
+        this.addSlot(new Slot(this.craftSlots, 2, 80, 27));
 
         for(int k = 0; k < 3; ++k) {
             for(int i1 = 0; i1 < 9; ++i1) {
@@ -61,7 +59,7 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
     }
 
     protected static void slotChangedCraftingGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer craftSlots, ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipe) {
-        if (!level.isClientSide) {
+        /*if (!level.isClientSide) {
             CraftingInput craftinginput = craftSlots.asCraftInput();
             ServerPlayer serverplayer = (ServerPlayer)player;
             ItemStack itemstack = ItemStack.EMPTY;
@@ -80,7 +78,8 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
             resultSlots.setItem(0, itemstack);
             menu.setRemoteSlot(0, itemstack);
             serverplayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, itemstack));
-        }
+        }*/
+        resultSlots.setItem(0, ItemStack.EMPTY);
 
     }
     public void slotsChanged(Container inventory) {
@@ -172,21 +171,21 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         return 0;
     }
 
-    public int getGridWidth() {
+    /* public int getGridWidth() {
         return this.craftSlots.getWidth();
     }
 
     public int getGridHeight() {
         return this.craftSlots.getHeight();
-    }
+    } */
 
     public int getSize() {
         return 10;
     }
 
-    public RecipeBookType getRecipeBookType() {
+    /*public RecipeBookType getRecipeBookType() {
         return RecipeBookType.CRAFTING;
-    }
+    }*/
 
     public boolean shouldMoveToInventory(int slotIndex) {
         return slotIndex != this.getResultSlotIndex();

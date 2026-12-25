@@ -1,5 +1,6 @@
 package com.dk.secondtry;
 
+import com.dk.secondtry.magicMapTable.MagicMapTableBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -22,13 +23,12 @@ public class ModBlocks {
         return toReturn;
     }
 
-    public static final DeferredBlock<Block> MAP_SUMMONING_TABLE = registerBlock("map_summoning_table", ()-> new Block(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<Block> MAP_SUMMONING_TABLE = registerBlock("map_summoning_table", ()-> new MagicMapTableBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
             .instrument(NoteBlockInstrument.BASS)
             .strength(2.5F)
             .sound(SoundType.WOOD)
             .ignitedByLava()));
-
 
     private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block){
         ModItems.ITEMS.register(name,()-> new BlockItem(block.get(), new Item.Properties()));

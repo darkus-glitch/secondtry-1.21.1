@@ -1,4 +1,4 @@
-package com.dk.secondtry;
+package com.dk.secondtry.magicMapTable;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -13,10 +13,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class MagicMaptableBlock extends Block {
-    public static final MapCodec<MagicMaptableBlock> CODEC = simpleCodec(MagicMaptableBlock::new);
+public class MagicMapTableBlock extends Block {
+    public static final MapCodec<MagicMapTableBlock> CODEC = simpleCodec(MagicMapTableBlock::new);
 
-    public MagicMaptableBlock(Properties properties) {
+    public MagicMapTableBlock(Properties properties) {
         super(properties);
     }
 

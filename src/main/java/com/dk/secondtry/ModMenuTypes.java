@@ -1,5 +1,6 @@
 package com.dk.secondtry;
 
+import com.dk.secondtry.magicMapTable.MagicMapTableCraftingMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
