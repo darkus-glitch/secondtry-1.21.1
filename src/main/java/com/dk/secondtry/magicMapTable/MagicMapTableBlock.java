@@ -20,12 +20,10 @@ public class MagicMapTableBlock extends Block {
         super(properties);
     }
 
-    @Override
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
@@ -34,7 +32,6 @@ public class MagicMapTableBlock extends Block {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    @Override
     protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return new SimpleMenuProvider(
                 (id, inventory, player) ->

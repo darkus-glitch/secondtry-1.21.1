@@ -2,21 +2,24 @@ package com.dk.secondtry.magicMapTable;
 
 import com.dk.secondtry.ModBlocks;
 import com.dk.secondtry.ModMenuTypes;
+import com.dk.secondtry.ModRecipes;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 
 
-public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+public class MagicMapTableCraftingMenu extends RecipeBookMenu<MagicMapTableRecipeinput, MagicMapTableRecipe> {
     public static final int RESULT_SLOT = 0;
     private static final int CRAFT_SLOT_START = 1;
     private static final int CRAFT_SLOT_END = 4;
@@ -40,7 +43,19 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         this.resultSlots = new ResultContainer();
         this.access = access;
         this.player = playerInventory.player;
-        this.addSlot(new ResultSlot(playerInventory.player, this.craftSlots, this.resultSlots, 0, 145, 39));
+        this.addSlot(new Slot(this.resultSlots, 0, 145, 39) {
+            public boolean mayPlace(ItemStack stack) {
+                return false; // players can't put items into the output
+            }
+
+            public void onTake(Player player, ItemStack stack) {
+                fillMap(stack); // turns the blank map into a structure map
+                for (int i = 0; i < 3; i++) {
+                    craftSlots.removeItem(i, 1); // uses up the ingredients
+                }
+                super.onTake(player, stack);
+            }
+        });
 
         this.addSlot(new Slot(this.craftSlots, 0, 44, 27));
         this.addSlot(new Slot(this.craftSlots, 1, 80, 61));
@@ -57,30 +72,26 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         }
 
     }
+    private static MagicMapTableRecipeinput createInput(CraftingContainer slots) {
+        return new MagicMapTableRecipeinput(
+                slots.getItem(0),
+                slots.getItem(1),
+                slots.getItem(2));
+    }
 
-    protected static void slotChangedCraftingGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer craftSlots, ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipe) {
-        /*if (!level.isClientSide) {
-            CraftingInput craftinginput = craftSlots.asCraftInput();
-            ServerPlayer serverplayer = (ServerPlayer)player;
-            ItemStack itemstack = ItemStack.EMPTY;
-            Optional<RecipeHolder<CraftingRecipe>> optional = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftinginput, level, recipe);
-            if (optional.isPresent()) {
-                RecipeHolder<CraftingRecipe> recipeholder = (RecipeHolder)optional.get();
-                CraftingRecipe craftingrecipe = (CraftingRecipe)recipeholder.value();
-                if (resultSlots.setRecipeUsed(level, serverplayer, recipeholder)) {
-                    ItemStack itemstack1 = craftingrecipe.assemble(craftinginput, level.registryAccess());
-                    if (itemstack1.isItemEnabled(level.enabledFeatures())) {
-                        itemstack = itemstack1;
-                    }
-                }
-            }
+    protected static void slotChangedCraftingGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer craftSlots, ResultContainer resultSlots, @Nullable RecipeHolder<MagicMapTableRecipe> recipe) {
+        if (level.isClientSide) return;
 
-            resultSlots.setItem(0, itemstack);
-            menu.setRemoteSlot(0, itemstack);
-            serverplayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, itemstack));
-        }*/
-        resultSlots.setItem(0, ItemStack.EMPTY);
+        MagicMapTableRecipeinput input = createInput(craftSlots);
+        ItemStack result = level.getRecipeManager()
+                .getRecipeFor(ModRecipes.MAGIC_MAP_TABLE_RECIPE_TYPE.get(), input, level, recipe)
+                .map(holder -> holder.value().assemble(input, level.registryAccess()))
+                .orElse(ItemStack.EMPTY);
 
+        resultSlots.setItem(0, result);
+        menu.setRemoteSlot(0, result);
+        ((ServerPlayer) player).connection.send(new ClientboundContainerSetSlotPacket(
+                menu.containerId, menu.incrementStateId(), 0, result));
     }
     public void slotsChanged(Container inventory) {
         if (!this.placingRecipe) {
@@ -93,7 +104,7 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         this.placingRecipe = true;
     }
 
-    public void finishPlacingRecipe(RecipeHolder<CraftingRecipe> recipe) {
+    public void finishPlacingRecipe(RecipeHolder<MagicMapTableRecipe> recipe) {
         this.placingRecipe = false;
         this.access.execute((p_344361_, p_344362_) -> slotChangedCraftingGrid(this, p_344361_, this.player, this.craftSlots, this.resultSlots, recipe));
     }
@@ -107,8 +118,19 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         this.resultSlots.clearContent();
     }
 
-    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
-        return ((CraftingRecipe)recipe.value()).matches(this.craftSlots.asCraftInput(), this.player.level());
+    public boolean recipeMatches(RecipeHolder<MagicMapTableRecipe> recipe) {
+        return recipe.value().matches(createInput(this.craftSlots), this.player.level());
+    }
+
+    private void fillMap(ItemStack stack) {
+        if (stack.isEmpty() || stack.has(DataComponents.MAP_ID)) return;
+        if (!(this.player.level() instanceof ServerLevel level)) return;
+
+        level.getRecipeManager()
+                .getRecipeFor(ModRecipes.MAGIC_MAP_TABLE_RECIPE_TYPE.get(), createInput(this.craftSlots), level)
+                .ifPresent(holder -> stack.applyComponents(MagicMapTableRecipe
+                        .createStructureMap(level, this.player.blockPosition(), holder.value().structure())
+                        .getComponentsPatch()));
     }
 
     public void removed(Player player) {
@@ -157,6 +179,7 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
 
             slot.onTake(player, itemstack1);
             if (index == 0) {
+                fillMap(itemstack1);
                 player.drop(itemstack1, false);
             }
         }
@@ -171,21 +194,21 @@ public class MagicMapTableCraftingMenu extends RecipeBookMenu<CraftingInput, Cra
         return 0;
     }
 
-    /* public int getGridWidth() {
-        return this.craftSlots.getWidth();
+    public int getGridWidth() {
+        return 0;
     }
 
     public int getGridHeight() {
-        return this.craftSlots.getHeight();
-    } */
+        return 0;
+    }
 
     public int getSize() {
         return 10;
     }
 
-    /*public RecipeBookType getRecipeBookType() {
+    public RecipeBookType getRecipeBookType() {
         return RecipeBookType.CRAFTING;
-    }*/
+    }
 
     public boolean shouldMoveToInventory(int slotIndex) {
         return slotIndex != this.getResultSlotIndex();

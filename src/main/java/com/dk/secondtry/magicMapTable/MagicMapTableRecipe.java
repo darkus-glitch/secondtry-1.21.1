@@ -1,5 +1,6 @@
 package com.dk.secondtry.magicMapTable;
 
+import com.dk.secondtry.ModMapDecorationTypes;
 import com.dk.secondtry.ModRecipes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -20,17 +21,14 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public record MagicMapTableRecipe(Ingredient inputItem1,Ingredient inputItem2,Ingredient inputItem3, ItemStack output, TagKey<Structure> structure) implements Recipe<MagicMapTableRecipeinput> {
 
-    @Override
     public NonNullList<Ingredient> getIngredients() {
         return NonNullList.of(Ingredient.EMPTY, inputItem1, inputItem2, inputItem3);
     }
 
-    @Override
     public boolean matches(MagicMapTableRecipeinput input, Level level) {
         if (level.isClientSide()){
             return false;
@@ -40,27 +38,22 @@ public record MagicMapTableRecipe(Ingredient inputItem1,Ingredient inputItem2,In
                 && inputItem3.test(input.getItem(2));
     }
 
-    @Override
     public ItemStack assemble(MagicMapTableRecipeinput input, HolderLookup.Provider provider) {
         return output.copy();
     }
 
-    @Override
     public boolean canCraftInDimensions(int i, int i1) {
         return true;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return output;
     }
 
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return ModRecipes.MAGIC_MAP_TABLE_RECIPE_SERIALIZER.get();
     }
 
-    @Override
     public RecipeType<?> getType() {
         return ModRecipes.MAGIC_MAP_TABLE_RECIPE_TYPE.get();
     }
@@ -71,7 +64,7 @@ public record MagicMapTableRecipe(Ingredient inputItem1,Ingredient inputItem2,In
 
         ItemStack map = MapItem.create(level, target.getX(), target.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(level, map);
-        MapItemSavedData.addTargetDecoration(map, target, "+", MapDecorationTypes.RED_X);
+        MapItemSavedData.addTargetDecoration(map, target, "+", ModMapDecorationTypes.SIGN);
         return map;
     }
     public static class Serialiser implements RecipeSerializer<MagicMapTableRecipe> {
@@ -94,12 +87,10 @@ public record MagicMapTableRecipe(Ingredient inputItem1,Ingredient inputItem2,In
                         MagicMapTableRecipe::structure,
                         MagicMapTableRecipe::new);
 
-        @Override
         public MapCodec<MagicMapTableRecipe> codec() {
             return CODEC;
         }
 
-        @Override
         public StreamCodec<RegistryFriendlyByteBuf, MagicMapTableRecipe> streamCodec() {
             return STREAM_CODEC;
         }

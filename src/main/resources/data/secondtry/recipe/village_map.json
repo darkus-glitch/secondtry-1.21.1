@@ -1,0 +1,14 @@
+{
+  "type": "secondtry:magic_map_table_crafting",
+  "ingredient1": { "item": "minecraft:map" },
+  "ingredient2": { "item": "minecraft:diamond" },
+  "ingredient3": { "item": "minecraft:ink_sac" },
+  "result": {
+    "id": "minecraft:filled_map",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": "\"Village Map\""
+    }
+  },
+  "structure": "minecraft:village"
+}
